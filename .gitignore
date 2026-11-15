@@ -1,0 +1,17 @@
+
+# Virtual environment
+.venv/
+
+# Python temporary files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local database
+*.db
+
+# Backup files
+main_backup.py
+
+# VS Code settings
+.vscode/
