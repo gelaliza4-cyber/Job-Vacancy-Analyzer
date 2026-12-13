@@ -589,6 +589,8 @@ def count_skill_frequency(vacancies, custom_skills=None):
     return skill_counts
 
 
+
+
 def create_skill_chart(skill_counts):
     import matplotlib.pyplot as plt
     from matplotlib.ticker import MaxNLocator
@@ -610,8 +612,21 @@ def create_skill_chart(skill_counts):
     # Create the figure
     fig, ax = plt.subplots(figsize=(7, chart_height))
 
-    # Create horizontal bars
-    ax.barh(skills, counts)
+    # Match the application's background
+    fig.patch.set_facecolor("#F5F7FA")
+    ax.set_facecolor("#F5F7FA")
+
+    # Use navy-blue text
+    ax.tick_params(axis="both", colors="#193653")
+    ax.xaxis.label.set_color("#193653")
+    ax.title.set_color("#193653")
+
+    # Create horizontal bars with the application's blue color
+    ax.barh(
+        skills,
+        counts,
+        color="#24558A"
+    )
 
     # Put the most frequent skill at the top
     ax.invert_yaxis()
@@ -623,6 +638,17 @@ def create_skill_chart(skill_counts):
     # Display whole numbers on the frequency axis
     ax.xaxis.set_major_locator(MaxNLocator(integer=True))
 
+    # Add subtle gridlines to make values easier to compare
+    ax.grid(
+        axis="x",
+        color="#DCE5EE",
+        linestyle="--",
+        linewidth=0.7
+    )
+
+    # Keep the bars in front of the gridlines
+    ax.set_axisbelow(True)
+
     # Add space for long skill names
     fig.subplots_adjust(
         left=0.38,
@@ -632,6 +658,8 @@ def create_skill_chart(skill_counts):
     )
 
     return fig
+
+
 
 
 

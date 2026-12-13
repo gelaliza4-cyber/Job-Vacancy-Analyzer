@@ -171,3 +171,16 @@ def delete_custom_skill(skill_id):
 
 
 
+
+
+# Update an existing vacancy without changing its ID
+def update_vacancy(vacancy_id, job_title, company, description):
+    connection = sqlite3.connect(DATABASE_PATH)
+    try:
+        with connection:
+            connection.execute(
+                "UPDATE vacancies SET job_title = ?, company = ?, description = ? WHERE id = ?",
+                (job_title, company, description, vacancy_id)
+            )
+    finally:
+        connection.close()

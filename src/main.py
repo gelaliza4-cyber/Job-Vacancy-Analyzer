@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from database import (
     add_vacancy,
+    update_vacancy,
     get_vacancies,
     delete_vacancy,
     add_skill,
@@ -26,6 +27,210 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 # Create the main application window
 root = tk.Tk()
 
+
+# Application colors
+NAVY = "#193653"
+BLUE = "#24558A"
+LIGHT_BLUE = "#E8F1F9"
+BACKGROUND = "#F5F7FA"
+
+# Configure the application theme
+style = ttk.Style()
+style.theme_use("clam")
+
+root.configure(bg=BACKGROUND)
+
+# Style the navigation tabs
+style.configure(
+    "TNotebook",
+    background=BACKGROUND,
+    borderwidth=0
+)
+
+style.configure(
+    "TNotebook.Tab",
+    font=("Segoe UI", 11),
+    padding=(22, 12),
+    background=LIGHT_BLUE,
+    foreground=NAVY
+)
+
+style.map(
+    "TNotebook.Tab",
+    background=[("selected", BLUE)],
+    foreground=[("selected", "white")]
+)
+
+
+# Light background for the application tabs
+style.configure(
+    "TFrame",
+    background=BACKGROUND
+)
+
+style.configure(
+    "TLabelframe",
+    background=BACKGROUND
+)
+
+style.configure(
+    "TLabelframe.Label",
+    background=BACKGROUND,
+    foreground=NAVY,
+    font=("Segoe UI", 10, "bold")
+)
+
+# Main action buttons
+style.configure(
+    "Primary.TButton",
+    font=("Segoe UI", 10, "bold"),
+    padding=(14, 9),
+    background=BLUE,
+    foreground="white",
+    borderwidth=0
+)
+
+style.map(
+    "Primary.TButton",
+    background=[("active", NAVY)]
+)
+
+# Delete buttons
+style.configure(
+    "Danger.TButton",
+    font=("Segoe UI", 10),
+    padding=(14, 9),
+    background="#FCE8E8",
+    foreground="#A52A2A",
+    borderwidth=0
+)
+
+style.map(
+    "Danger.TButton",
+    background=[("active", "#F5CACA")]
+)
+
+
+# Style the vacancy table
+style.configure(
+    "Vacancies.Treeview",
+    font=("Segoe UI", 10),
+    rowheight=34,
+    background="white",
+    foreground=NAVY,
+    fieldbackground="white",
+    borderwidth=0
+)
+
+style.map(
+    "Vacancies.Treeview",
+    background=[("selected", BLUE)],
+    foreground=[("selected", "white")]
+)
+
+# Style the table headings
+style.configure(
+    "Vacancies.Treeview.Heading",
+    font=("Segoe UI", 10, "bold"),
+    background=NAVY,
+    foreground="white",
+    padding=(10, 10),
+    relief="flat"
+)
+
+style.map(
+    "Vacancies.Treeview.Heading",
+    background=[("active", BLUE)]
+)
+
+
+# Style the skill match progress bar
+style.configure(
+    "Match.Horizontal.TProgressbar",
+    troughcolor="#DFEAF4",
+    background=BLUE,
+    borderwidth=0,
+    thickness=18
+)
+
+style="Match.Horizontal.TProgressbar"
+
+
+# Style labels to match the application background
+ttk.Style().configure(
+    "TLabel",
+    background=BACKGROUND,
+    foreground=NAVY,
+    font=("Segoe UI", 10)
+)
+
+
+# Style the My Skills table
+ttk.Style().configure(
+    "Skills.Treeview",
+    font=("Segoe UI", 10),
+    rowheight=34,
+    background="white",
+    foreground=NAVY,
+    fieldbackground="white",
+    borderwidth=0
+)
+
+ttk.Style().map(
+    "Skills.Treeview",
+    background=[("selected", BLUE)],
+    foreground=[("selected", "white")]
+)
+
+# Style the table heading
+ttk.Style().configure(
+    "Skills.Treeview.Heading",
+    font=("Segoe UI", 10, "bold"),
+    background=NAVY,
+    foreground="white",
+    padding=(10, 10),
+    relief="flat"
+)
+
+ttk.Style().map(
+    "Skills.Treeview.Heading",
+    background=[("active", BLUE)]
+)
+
+
+# Style the Skill Frequency table
+ttk.Style().configure(
+    "Frequency.Treeview",
+    font=("Segoe UI", 10),
+    rowheight=34,
+    background="white",
+    foreground=NAVY,
+    fieldbackground="white",
+    borderwidth=0
+)
+
+ttk.Style().map(
+    "Frequency.Treeview",
+    background=[("selected", BLUE)],
+    foreground=[("selected", "white")]
+)
+
+# Style the table headings
+ttk.Style().configure(
+    "Frequency.Treeview.Heading",
+    font=("Segoe UI", 10, "bold"),
+    background=NAVY,
+    foreground="white",
+    padding=(10, 10),
+    relief="flat"
+)
+
+ttk.Style().map(
+    "Frequency.Treeview.Heading",
+    background=[("active", BLUE)]
+)
+
+
 # Set the window title
 root.title("Job Vacancy Analyzer")
 
@@ -45,9 +250,10 @@ analysis_tab = ttk.Frame(notebook)
 skills_tab = ttk.Frame(notebook)
 
 # Add the frames as tabs
-notebook.add(vacancies_tab, text="Job Vacancies")
-notebook.add(analysis_tab, text="Job Market Insights")
-notebook.add(skills_tab, text="My Profile")
+notebook.add(vacancies_tab, text="  💼 Job Vacancies  ")
+notebook.add(analysis_tab, text="  📊 Job Market Insights  ")
+notebook.add(skills_tab, text="  👤 My Profile  ")
+
 
 notebook.pack(fill="both", expand=True)
 
@@ -94,8 +300,9 @@ skill_management_window.protocol(
 # Button in My Profile
 manage_skills_button = ttk.Button(
     skills_tab,
-    text="Manage Skill Recognition",
-    command=open_skill_management
+    text="⚙ Manage Skill Recognition",
+    command=open_skill_management,
+    style="Primary.TButton"
 )
 
 
@@ -394,24 +601,42 @@ frequency_table = ttk.Treeview(
     analysis_content,
     columns=("Skill", "Vacancies"),
     show="headings",
-    height=15
+    height=15,
+    style="Frequency.Treeview"
 )
+
 
 # Set the column headings
 frequency_table.heading("Skill", text="Skill")
 frequency_table.heading("Vacancies", text="Number of Vacancies")
 
-# Set the column widths
-frequency_table.column("Skill", width=190, stretch=False)
-frequency_table.column("Vacancies", width=140, stretch=False)
 
-# Display the table on the left
+# Set the column widths
+frequency_table.column(
+    "Skill",
+    width=190,
+    minwidth=190,
+    stretch=False
+)
+
+frequency_table.column(
+    "Vacancies",
+    width=190,
+    minwidth=190,
+    stretch=False
+)
+
 frequency_table.pack(
     side="left",
     fill="y",
-    expand=False,
-    padx=(0, 10)
+    padx=(15, 20),
+    pady=10
 )
+
+
+# Configure alternating row colors
+frequency_table.tag_configure("even", background="#FFFFFF")
+frequency_table.tag_configure("odd", background="#EDF3F9")
 
 
 # Create a frame for the bar chart on the right
@@ -453,13 +678,15 @@ def load_skill_frequencies():
     ) 
 
     # Display the sorted skills
-    for skill, count in sorted_skills:
+    for index, (skill, count) in enumerate(sorted_skills):
+        row_color = "even" if index % 2 == 0 else "odd"
+
         frequency_table.insert(
             "",
             "end",
-            values=(skill, count)
+            values=(skill, count),
+            tags=(row_color,)
         )
-
 
 
 def display_skill_chart():
@@ -525,12 +752,14 @@ display_skill_chart()
 
 
 # Open a new window to enter a job vacancy
-def open_add_vacancy():
+def open_add_vacancy(vacancy=None):
     # Create a popup window
     popup = tk.Toplevel(root)
 
     # Set the popup title
-    popup.title("Add Vacancy")
+    popup.title("View / Edit Vacancy" if vacancy else "Add Vacancy")
+    popup.transient(root)
+    popup.grab_set()
 
     # Set the popup size
     popup.geometry("650x650")
@@ -582,6 +811,12 @@ def open_add_vacancy():
     scrollbar.config(command=description_text.yview)
 
     
+    # Populate the form when editing an existing vacancy
+    if vacancy:
+        job_title_entry.insert(0, vacancy[1])
+        company_entry.insert(0, vacancy[2])
+        description_text.insert("1.0", vacancy[3])
+
     # Save the information entered by the user
     def save_vacancy():
         job_title = job_title_entry.get().strip()
@@ -600,11 +835,13 @@ def open_add_vacancy():
         # Check whether the vacancy already exists
         existing_vacancies = get_vacancies()
 
-        for vacancy in existing_vacancies:
+        for existing in existing_vacancies:
+            if vacancy and existing[0] == vacancy[0]:
+                continue
             if (
-                vacancy[1].strip().lower() == job_title.lower()
-                and vacancy[2].strip().lower() == company.lower()
-                and vacancy[3].strip().lower() == description.lower()
+                existing[1].strip().lower() == job_title.lower()
+                and existing[2].strip().lower() == company.lower()
+                and existing[3].strip().lower() == description.lower()
             ):
                 messagebox.showwarning(
                     "Duplicate Vacancy",
@@ -614,7 +851,10 @@ def open_add_vacancy():
                 return
 
         # Insert the vacancy into the database
-        add_vacancy(job_title, company, description)
+        if vacancy:
+            update_vacancy(vacancy[0], job_title, company, description)
+        else:
+            add_vacancy(job_title, company, description)
 
         # Refresh the vacancies table
         load_vacancies()
@@ -625,26 +865,53 @@ def open_add_vacancy():
         # Refresh the bar chart
         display_skill_chart()
 
+        if vacancy:
+            vacancies_table.selection_set(str(vacancy[0]))
+            refresh_selected_vacancy()
+        else:
+            skills_label.config(text="Select a vacancy to view its skill match.")
+            match_progress["value"] = 0
+            match_percentage_label.config(text="Match: —")
+
         popup.destroy()
 
 
     # Create the Save Vacancy button
     save_button = ttk.Button(
         popup,
-        text="Save",
+        text="Save Changes" if vacancy else "Save",
         command=save_vacancy
     )
 
     # Position the button
-    save_button.pack(pady=(0, 20))
+    save_button.pack(pady=(0, 5))
+    ttk.Button(popup, text="Cancel", command=popup.destroy).pack(pady=(0, 15))
+
+
+# Short introduction for the Job Vacancies tab
+vacancies_description = ttk.Label(
+    vacancies_tab,
+    text="Add job vacancies, identify the most frequently required skills, and compare them with your own.",
+    font=("Segoe UI", 10),
+    foreground=NAVY,
+    anchor="center"
+)
+
+vacancies_description.pack(
+    fill="x",
+    padx=40,
+    pady=(18, 0)
+)
 
 
 # Create a button to add a new vacancy
 add_button = ttk.Button(
     vacancies_tab,
-    text="Add Vacancy",
-    command=open_add_vacancy
+    text="＋ Add Vacancy",
+    command=open_add_vacancy,
+    style="Primary.TButton"
 )
+
 
 # Position the button at the top-right of the Vacancies tab
 add_button.pack(anchor="ne", padx=20, pady=20)
@@ -655,15 +922,29 @@ vacancies_table = ttk.Treeview(
     vacancies_tab,
     columns=("Job Title", "Company"),
     show="headings",
-    height=12
+    height=9,
+    selectmode="browse",
+    style="Vacancies.Treeview"
 )
+
+# Alternate row colors
+vacancies_table.tag_configure(
+    "even",
+    background="#FFFFFF"
+)
+
+vacancies_table.tag_configure(
+    "odd",
+    background="#EDF3F9"
+)
+
 
 # Set the column headings
 vacancies_table.heading("Job Title", text="Job Title")
 vacancies_table.heading("Company", text="Company")
 
 # Position the table inside the Vacancies tab
-vacancies_table.pack(fill="x", padx=20, pady=(0, 20))
+
 
 
 # Display saved vacancies in the table
@@ -676,13 +957,17 @@ def load_vacancies():
     vacancies = get_vacancies()
 
     # Display each vacancy
-    for vacancy in vacancies:
+    for index, vacancy in enumerate(vacancies):
+        row_color = "even" if index % 2 == 0 else "odd"
+
         vacancies_table.insert(
             "",
             "end",
             iid=str(vacancy[0]),
-            values=(vacancy[1], vacancy[2])
-        )
+            values=(vacancy[1], vacancy[2]),
+            tags=(row_color,)
+    )
+
 
 
 # Delete the selected vacancy
@@ -725,15 +1010,50 @@ def remove_selected_vacancy():
             text="Select a vacancy to view its skill match."
         )
 
+        # Reset the match progress bar
+        match_progress["value"] = 0
+
+        # Reset the percentage label
+        match_percentage_label.config(
+            text="Match: —"
+        )
+
+
+# Open the selected vacancy for viewing or editing
+def open_selected_vacancy(event=None):
+    if event is not None:
+        row = vacancies_table.identify_row(event.y)
+        if not row:
+            return
+        vacancies_table.selection_set(row)
+    selected = vacancies_table.selection()
+    if not selected:
+        messagebox.showwarning("No Selection", "Please select a vacancy to view or edit.")
+        return
+    for vacancy in get_vacancies():
+        if str(vacancy[0]) == selected[0]:
+            open_add_vacancy(vacancy)
+            return
+
+
+vacancies_table.bind("<Double-1>", open_selected_vacancy)
+
+vacancy_actions = ttk.Frame(vacancies_tab)
+
 
 # Create a button to delete a selected vacancy
 delete_button = ttk.Button(
-    vacancies_tab,
-    text="Delete Vacancy",
-    command=remove_selected_vacancy
+    vacancy_actions,
+    text="✕ Delete Vacancy",
+    command=remove_selected_vacancy,
+    style="Danger.TButton"
 )
 
-delete_button.pack(anchor="ne", padx=20, pady=(0, 10))
+delete_button.pack(side="right")
+
+edit_button = ttk.Button(vacancy_actions, text="View / Edit Vacancy",
+                         command=open_selected_vacancy, style="Primary.TButton")
+edit_button.pack(side="right", padx=(0, 10))
 
 
 # Create a section for the skill matching results
@@ -745,24 +1065,14 @@ skill_match_frame = ttk.LabelFrame(
 
 # Position the section below the vacancies table
 skill_match_frame.pack(
+    side="bottom",
     fill="x",
     padx=20,
     pady=(0, 20)
 )
+vacancy_actions.pack(side="bottom", fill="x", padx=20, pady=(0, 10))
+vacancies_table.pack(fill="both", expand=True, padx=20, pady=(0, 20))
 
-# Create a section for the skill matching results
-skill_match_frame = ttk.LabelFrame(
-    vacancies_tab,
-    text="Skill Match Analysis",
-    padding=15
-)
-
-# Position the section below the vacancies table
-skill_match_frame.pack(
-    fill="x",
-    padx=20,
-    pady=(0, 20)
-)
 
 # Display required, matching, and missing skills
 skills_label = ttk.Label(
@@ -774,6 +1084,33 @@ skills_label = ttk.Label(
 
 # Position the results inside the section
 skills_label.pack(anchor="w")
+
+
+# Progress bar for the skill match percentage
+match_progress = ttk.Progressbar(
+    skill_match_frame,
+    orient="horizontal",
+    length=400,
+    mode="determinate",
+    maximum=100,
+    style="Match.Horizontal.TProgressbar"
+)
+
+match_progress.pack(
+    fill="x",
+    pady=(15, 5)
+)
+
+
+# Display the percentage below the progress bar
+match_percentage_label = ttk.Label(
+    skill_match_frame,
+    text="Match: —",
+    font=("Segoe UI", 10, "bold"),
+    foreground=NAVY
+)
+
+match_percentage_label.pack(anchor="w")
 
 
 # Display skill matching results for the selected vacancy
@@ -807,6 +1144,7 @@ def show_vacancy_skills(event):
             saved_skills = get_my_skills()
             my_skills = [skill[1] for skill in saved_skills]
 
+           
             # Compare required skills with the user's skills
             matching, missing, percentage = compare_skills(
                 required_skills, my_skills
@@ -823,8 +1161,21 @@ def show_vacancy_skills(event):
             else:
                 results = "No recognized skills found in this vacancy."
 
-            # Update the label
+            # Update the skill analysis results
             skills_label.config(text=results)
+
+            # Update the visual match percentage
+            if required_skills:
+                match_progress["value"] = percentage
+                match_percentage_label.config(
+                    text=f"Match: {percentage:.1f}%"
+                )
+            else:
+                match_progress["value"] = 0
+                match_percentage_label.config(
+                    text="Match: N/A"
+                )
+
             break
 
 # Run the function whenever the table selection changes
@@ -878,7 +1229,13 @@ skill_entry = ttk.Combobox(
     width=40,
     values=get_available_skills()
 )
-skill_entry.pack(pady=10)
+
+# Center the skill selector
+skill_entry.pack(
+    anchor="center",
+    pady=(10, 15)
+)
+
 
 
 # Filter the available skills while typing
@@ -992,12 +1349,17 @@ def save_skill():
 # Create a button for adding skills
 add_skill_button = ttk.Button(
     skills_tab,
-    text="Add Skill",
-    command=save_skill
-
+    text="＋ Add Skill",
+    command=save_skill,
+    style="Primary.TButton"
 )
-add_skill_button.pack(pady=10)
 
+# Position the Add Skill button
+add_skill_button.pack(
+    anchor="e",
+    padx=40,
+    pady=(0, 20)
+)
 
 
 # Create a table to display the user's saved skills
@@ -1005,7 +1367,8 @@ skills_table = ttk.Treeview(
     skills_tab,
     columns=("Skill Name",),
     show="headings",
-    height=6
+    height=6,
+    style="Skills.Treeview"
 )
 
 # Set the heading for the skills column
@@ -1014,9 +1377,15 @@ skills_table.heading("Skill Name", text="My Skills")
 # Display the table without stretching it
 skills_table.pack(
     fill="x",
-    padx=20,
-    pady=10
+    padx=40,
+    pady=(20, 15)
 )
+
+
+# Configure alternating row colors
+skills_table.tag_configure("even", background="#FFFFFF")
+skills_table.tag_configure("odd", background="#EDF3F9")
+
 
 
 # Load saved skills from the database into the table
@@ -1029,13 +1398,17 @@ def load_my_skills():
     skills = get_my_skills()
 
     # Insert each skill into the table
-    for skill in skills:
+    for index, skill in enumerate(skills):
+        row_color = "even" if index % 2 == 0 else "odd"
+
         skills_table.insert(
             "",
             "end",
             iid=str(skill[0]),
-            values=(skill[1],)
+            values=(skill[1],),
+            tags=(row_color,)
         )
+
 
 # Display saved skills when the application starts
 load_my_skills()
@@ -1073,13 +1446,25 @@ def remove_selected_skill():
 # Button to delete the selected skill
 delete_skill_button = ttk.Button(
     skills_tab,
-    text="Delete Skill",
-    command=remove_selected_skill
+    text="✕ Delete Skill",
+    command=remove_selected_skill,
+    style="Danger.TButton"
 )
-delete_skill_button.pack(pady=10)
 
-# Display the skill recognition button below personal skills
-manage_skills_button.pack(pady=15)
+# Position the Delete Skill button
+delete_skill_button.pack(
+    anchor="e",
+    padx=40,
+    pady=(0, 20)
+)
+
+
+# Position the Manage Skill Recognition button
+manage_skills_button.pack(
+    anchor="e",
+    padx=40,
+    pady=(0, 20)
+)
 
 
 load_vacancies()
